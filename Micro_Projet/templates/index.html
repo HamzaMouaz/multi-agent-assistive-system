@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Assistant Intelligent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .navbar-status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .status-online {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .video-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .video-panel h2 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-info {
+            margin-top: 15px;
+            padding: 12px;
+            background: var(--light);
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .search-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .search-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-box h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #555;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-status {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .result-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .result-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .logs-section {
+            margin: 30px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .logs-section h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logs-box {
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .log-line {
+            padding: 10px 12px;
+            border-left: 3px solid var(--primary);
+            margin-bottom: 8px;
+            background: #fafafa;
+            border-radius: 4px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .log-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 0.8em;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .main-image {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .main-image h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .main-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery {
+            margin: 30px 0;
+        }
+
+        .gallery h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-item p {
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .welcome-box {
+            background: linear-gradient(135deg, var(--light) 0%, #e8eef7 100%);
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .welcome-box h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .welcome-box ol {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .welcome-box li {
+            margin-bottom: 12px;
+        }
+
+        .welcome-box strong {
+            color: var(--primary);
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature-item {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar-status {
+                justify-content: center;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .feature-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Élément audio caché qui se joue automatiquement -->
+    <audio id="welcomeAudio" autoplay></audio>
+
+    <!-- Navigation -->
+    <div class="navbar">
+        <div class="navbar-brand">🤖 Assistant Détecteur</div>
+        <div class="navbar-status">
+            <span class="status-badge status-online">🟢 En ligne</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛍️ Détecteur Intelligent de Produits</h1>
+            <p>Cherchez vos produits avec une intelligence artificielle avancée</p>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Vidéo Panel -->
+            <div class="video-panel">
+                <h2>🎥 Flux Vidéo en Direct</h2>
+                <div class="video-container">
+                    <img id="videoStream" src="/video_stream" alt="Flux vidéo en direct" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="video-info">
+                    <p><strong>📊 Résolution:</strong> 720x1280</p>
+                    <p><strong>⏱️ FPS:</strong> 29.98</p>
+                    <p><strong>📹 Total frames:</strong> 245</p>
+                </div>
+            </div>
+
+            <!-- Search Panel -->
+            <div class="search-panel">
+                <!-- Search Box -->
+                <div class="search-box">
+                    <h2>📝 Votre Demande</h2>
+                    <div class="input-group">
+                        <label for="productInput">Quel produit cherchez-vous?</label>
+                        <input 
+                            type="text" 
+                            id="productInput" 
+                            placeholder="Ex: Café Lavazza, Nutella, Sprite..."
+                            onkeypress="handleEnter(event)"
+                        >
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" id="searchBtn" onclick="search()">
+                            🔍 Lancer la détection
+                        </button>
+                        <button class="btn btn-secondary" id="micBtn" onclick="startVoiceInput()">
+                            🎤 Voix
+                        </button>
+                    </div>
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner"></div>
+                        <p style="margin-top: 10px; color: #666;">Recherche en cours...</p>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px; color: #004085; border-left: 3px solid #17a2b8;">
+                        💡 <strong>Conseil:</strong> La détection analysera la vidéo et cherchera votre produit en temps réel
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Box -->
+        <div class="results-box" id="resultsBox">
+            <div class="welcome-box">
+                <h2>👋 Bienvenue dans le Détecteur!</h2>
+                <ol>
+                    <li><strong>Entrez le nom du produit</strong> que vous cherchez</li>
+                    <li><strong>Cliquez sur "Lancer la détection"</strong> ou utilisez le 🎤</li>
+                    <li><strong>Consultez les résultats</strong> avec les photos détectées</li>
+                </ol>
+                <div class="feature-list">
+                    <div class="feature-item">✅ Détection automatique</div>
+                    <div class="feature-item">📸 Affichage des images</div>
+                    <div class="feature-item">⏱️ Chronomètre temps réel</div>
+                    <div class="feature-item">📦 Visualisation packages</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                search();
+            }
+        }
+
+        function startVoiceInput() {
+            // Reconnaissance vocale (nécessite API Web Speech)
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'fr-FR';
+            recognition.start();
+
+            document.getElementById('micBtn').disabled = true;
+            document.getElementById('micBtn').style.opacity = '0.5';
+
+            recognition.onresult = function(event) {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                document.getElementById('productInput').value = transcript;
+                document.getElementById('micBtn').disabled = false;
+                document.getElementById('micBtn').style.opacity = '1';
+                search();
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Erreur voix:', event.error);
+                document.getElementById('micBtn').disabled = false;
+                document.getElementById('micBtn').style.opacity = '1';
+                alert('Erreur reconnaissance vocale: ' + event.error);
+            };
+        }
+
+        function search() {
+            const product = document.getElementById('productInput').value.trim();
+            
+            if (!product) {
+                showError('Veuillez entrer un produit');
+                return;
+            }
+
+            // Afficher le spinner et désactiver les boutons
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('searchBtn').classList.add('loading');
+            document.getElementById('searchBtn').disabled = true;
+            document.getElementById('micBtn').disabled = true;
+
+            // Faire la requête
+            fetch('/api/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ product: product })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data, product);
+            })
+            .catch(error => {
+                showError('Erreur: ' + error.message);
+            })
+            .finally(() => {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('searchBtn').classList.remove('loading');
+                document.getElementById('searchBtn').disabled = false;
+                document.getElementById('micBtn').disabled = false;
+            });
+        }
+
+        function displayResults(data, product) {
+            const resultsBox = document.getElementById('resultsBox');
+            
+            if (data.error) {
+                let html = `<div class="error-message">❌ ${data.error}</div>`;
+                if (data.logs && data.logs.length > 0) {
+                    html += `<div class="logs-section"><h3>📋 Logs d'exécution (${data.logs.length}):</h3><div class="logs-box">`;
+                    data.logs.forEach((log, idx) => {
+                        html += `<div class="log-line"><span class="log-number">${idx + 1}</span>${log}</div>`;
+                    });
+                    html += '</div></div>';
+                }
+                resultsBox.innerHTML = html;
+                return;
+            }
+
+            let html = '';
+
+            // Afficher les logs d'exécution
+            if (data.logs && data.logs.length > 0) {
+                html += `
+                    <div class="logs-section">
+                        <h3>📋 Workflow Exécuté (${data.logs.length} étapes)</h3>
+                        <div class="logs-box">
+                `;
+                data.logs.forEach((log, idx) => {
+                    html += `<div class="log-line"><span class="log-number">${idx + 1}</span>${log}</div>`;
+                });
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Status
+            if (data.found) {
+                html += `<div class="result-status result-success">✅ PRODUIT TROUVÉ: <strong>${product}</strong></div>`;
+            } else {
+                html += `<div class="result-status result-error">❌ PRODUIT NON TROUVÉ: <strong>${product}</strong></div>`;
+            }
+
+            // Détails
+            if (data.detection) {
+                html += `<div style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 3px solid #17a2b8;">
+                    <p><strong>⏱️ Temps de recherche:</strong> ${data.detection.search_time.toFixed(1)}s</p>
+                    <p><strong>📦 Packages détectés:</strong> ${data.detection.num_packages}</p>
+                </div>`;
+            }
+
+            // Image principale
+            if (data.main_image) {
+                html += `
+                    <div class="main-image">
+                        <h3>🖼️ Image du Produit Trouvé</h3>
+                        <img src="data:image/jpeg;base64,${data.main_image}" alt="${product}">
+                    </div>
+                `;
+            }
+
+            // Galerie
+            if (data.packages && data.packages.length > 0) {
+                html += `
+                    <div class="gallery">
+                        <h3>📦 Tous les Packages Détectés (${data.packages.length})</h3>
+                        <div class="gallery-grid">
+                            ${data.packages.map((pkg, idx) => `
+                                <div class="gallery-item">
+                                    <img src="data:image/jpeg;base64,${pkg.data}" alt="Package ${idx+1}">
+                                    <p>Package ${idx+1}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            resultsBox.innerHTML = html;
+            
+            // Jouer le message vocal automatiquement
+            if (data.voice_url) {
+                const audio = new Audio(data.voice_url);
+                audio.play().catch(err => console.log('Autoplay bloqué:', err));
+            }
+        }
+
+        function showError(message) {
+            const resultsBox = document.getElementById('resultsBox');
+            resultsBox.innerHTML = `<div class="error-message">❌ ${message}</div>`;
+        }
+
+        console.log('🚀 Script chargé!');
+
+        // Charger et jouer le message de bienvenue automatiquement
+        function loadWelcome() {
+            console.log('📢 Récupération du message...');
+            
+            fetch('/api/welcome')
+                .then(res => res.json())
+                .then(data => {
+                    console.log('✅ URL reçue:', data.voice_url);
+                    
+                    const audio = document.getElementById('welcomeAudio');
+                    if (audio && data.voice_url) {
+                        audio.src = data.voice_url;
+                        // Force la lecture
+                        audio.play().then(() => {
+                            console.log('🔊 Son en cours de lecture!');
+                        }).catch(e => {
+                            console.log('Note: Autoplay bloqué, mais le fichier est chargé');
+                        });
+                    }
+                })
+                .catch(err => console.error('❌ Erreur:', err));
+        }
+
+        // Exécuter dès que possible
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadWelcome);
+        } else {
+            loadWelcome();
+        }
+        
+        // Aussi essayer en attente un peu après le chargement
+        window.addEventListener('load', loadWelcome);
+    </script>
+</body>
+</html>
